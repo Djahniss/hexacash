@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HexaCash — Jeu de Plateau Multijoueur</title>
+  <title>HexaCash — Plateau, Dés &amp; Coups Fourrés</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,16 +11,14 @@
   <section id="home-screen" class="screen active">
     <div class="home-card">
       <h1>HEXACASH</h1>
-      <p class="subtitle">Jeu de plateau tactique &amp; cartes • 2 à 4 joueurs</p>
+      <p class="subtitle">Plateau en boucle • Dés • Propriétés • Coups Fourrés</p>
 
       <div class="form-group">
         <label for="player-name">Votre pseudo</label>
         <input type="text" id="player-name" maxlength="16" placeholder="Ex : Nova" autocomplete="off" />
       </div>
 
-      <div class="home-actions">
-        <button id="btn-create" class="btn btn-primary">Créer une salle</button>
-      </div>
+      <button id="btn-create" class="btn btn-primary">Créer une salle</button>
 
       <div class="divider"><span>OU</span></div>
 
@@ -33,12 +31,12 @@
     </div>
   </section>
 
-  <!-- SALLE D'ATTENTE (LOBBY) -->
+  <!-- LOBBY -->
   <section id="lobby-screen" class="screen">
     <div class="lobby-card">
       <div class="lobby-header">
         <h2>Salle <span id="lobby-code" class="code-badge">----</span></h2>
-        <p class="muted">Partagez ce code à 4 lettres avec vos amis (2 à 4 joueurs).</p>
+        <p class="muted">Partagez ce code avec vos amis (2 à 4 joueurs).</p>
       </div>
 
       <ul id="lobby-players" class="lobby-player-list"></ul>
@@ -53,59 +51,83 @@
 
   <!-- ZONE DE JEU -->
   <section id="game-screen" class="screen">
-    <!-- Bandeau supérieur : scores, cristaux, tour -->
     <header class="top-bar">
       <div class="match-meta">
         <span class="brand-mini">HEXACASH</span>
         <span class="badge">Salle : <strong id="game-room-code">----</strong></span>
-        <span class="badge">Tour : <strong id="round-indicator">1 / 12</strong></span>
-        <span class="badge">Deck : <strong id="deck-count">0</strong></span>
+        <span class="badge">Manche : <strong id="round-indicator">1 / 12</strong></span>
+        <span class="badge jackpot-badge">🏆 Cagnotte : <strong id="jackpot-value">150🪙</strong></span>
+        <button id="btn-mute" class="btn btn-small btn-secondary" title="Son">🔊</button>
       </div>
       <div id="players-hud" class="players-hud"></div>
     </header>
 
     <main class="game-layout">
-      <!-- Plateau central -->
-      <div class="board-area">
-        <div id="action-banner" class="action-banner">
-          <span id="action-text">En attente...</span>
-          <button id="btn-cancel-action" class="btn btn-small btn-danger hidden">Annuler</button>
-        </div>
+      <!-- Plateau 7x7 en boucle -->
+      <div class="board-stage">
+        <div id="board" class="board-grid">
+          <!-- Les 24 cases périphériques sont injectées par client.js -->
 
-        <div id="board" class="board-grid"></div>
+          <!-- Arène centrale -->
+          <div class="board-center">
+            <div class="center-header">
+              <div id="turn-pill" class="turn-pill">En attente...</div>
+              <div id="deck-pill" class="deck-pill">Deck : 0</div>
+            </div>
 
-        <div class="board-legend">
-          <span>🚩 Départ</span>
-          <span>💎 Mine (+2 Cristaux/tour)</span>
-          <span>⛩️ Sanctuaire (+2 PP/tour)</span>
-          <span>🌀 Téléporteur</span>
-          <span>🧊 Mur</span>
+            <div id="dice-tray" class="dice-tray"></div>
+            <div id="dice-result" class="dice-result">Prêt à lancer !</div>
+
+            <!-- Panneau interactif : achat / amélioration / couronne -->
+            <div id="decision-panel" class="decision-panel hidden">
+              <p id="decision-title" class="decision-title"></p>
+              <p id="decision-sub" class="decision-sub"></p>
+              <div class="decision-buttons">
+                <button id="btn-decision-yes" class="btn btn-success">Accepter</button>
+                <button id="btn-decision-no" class="btn btn-secondary">Passer</button>
+              </div>
+            </div>
+
+            <!-- Sélecteur Dé Pipé (1 à 6) -->
+            <div id="pipe-panel" class="pipe-panel hidden">
+              <p class="decision-title">🎯 Dé Pipé : choisis ton avance</p>
+              <div id="pipe-buttons" class="pipe-buttons"></div>
+              <button id="btn-pipe-cancel" class="btn btn-small btn-danger">Annuler</button>
+            </div>
+
+            <!-- Boutons d'action du tour -->
+            <div id="center-actions" class="center-actions">
+              <button id="btn-pay-bail" class="btn btn-danger hidden">Payer caution (80🪙)</button>
+              <button id="btn-roll" class="btn btn-roll" disabled>🎲 Lancer les dés</button>
+              <button id="btn-end-turn" class="btn btn-end-turn hidden">Fin du tour</button>
+              <button id="btn-cancel-card" class="btn btn-small btn-danger hidden">Annuler cible</button>
+            </div>
+
+            <div id="action-hint" class="action-hint"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Journal d'actions & chat -->
+      <!-- Journal & Chat -->
       <aside class="sidebar">
         <h3>Journal &amp; Chat</h3>
         <div id="logs-container" class="logs-container"></div>
         <form id="chat-form" class="chat-form">
-          <input type="text" id="chat-input" maxlength="140" placeholder="Envoyer un message..." autocomplete="off" />
+          <input type="text" id="chat-input" maxlength="140" placeholder="Message..." autocomplete="off" />
           <button type="submit" class="btn btn-small btn-secondary">Envoyer</button>
         </form>
       </aside>
     </main>
 
-    <!-- Main de cartes & contrôles en bas -->
+    <!-- Main de cartes Coup Fourré -->
     <footer class="bottom-bar">
+      <div class="hand-label">Vos cartes Coup Fourré :</div>
       <div id="hand-container" class="hand-container"></div>
-      <div class="turn-controls">
-        <button id="btn-end-turn" class="btn btn-end-turn" disabled>Fin du tour</button>
-      </div>
     </footer>
 
-    <!-- Toast d'erreur -->
     <div id="toast" class="toast hidden"></div>
 
-    <!-- Modale de fin de partie -->
+    <!-- Fin de partie -->
     <div id="gameover-modal" class="modal hidden">
       <div class="modal-content">
         <h2>🏆 Partie terminée !</h2>
@@ -114,7 +136,7 @@
         <ol id="final-ranking" class="final-ranking"></ol>
         <div class="modal-actions">
           <button id="btn-replay" class="btn btn-primary hidden">Rejouer</button>
-          <p id="replay-wait-msg" class="muted hidden">En attente que l'hôte relance la partie...</p>
+          <p id="replay-wait-msg" class="muted hidden">En attente de l'hôte...</p>
         </div>
       </div>
     </div>
