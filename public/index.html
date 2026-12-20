@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HexaCash — Jeu de Plateau Multijoueur</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ÉCRAN D'ACCUEIL -->
+  <section id="home-screen" class="screen active">
+    <div class="home-card">
+      <h1>HEXACASH</h1>
+      <p class="subtitle">Jeu de plateau tactique &amp; cartes • 2 à 4 joueurs</p>
+
+      <div class="form-group">
+        <label for="player-name">Votre pseudo</label>
+        <input type="text" id="player-name" maxlength="16" placeholder="Ex : Nova" autocomplete="off" />
+      </div>
+
+      <div class="home-actions">
+        <button id="btn-create" class="btn btn-primary">Créer une salle</button>
+      </div>
+
+      <div class="divider"><span>OU</span></div>
+
+      <div class="join-row">
+        <input type="text" id="room-code-input" maxlength="4" placeholder="CODE" autocomplete="off" />
+        <button id="btn-join" class="btn btn-secondary">Rejoindre</button>
+      </div>
+
+      <p id="home-error" class="error-banner hidden"></p>
+    </div>
+  </section>
+
+  <!-- SALLE D'ATTENTE (LOBBY) -->
+  <section id="lobby-screen" class="screen">
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <h2>Salle <span id="lobby-code" class="code-badge">----</span></h2>
+        <p class="muted">Partagez ce code à 4 lettres avec vos amis (2 à 4 joueurs).</p>
+      </div>
+
+      <ul id="lobby-players" class="lobby-player-list"></ul>
+
+      <div class="lobby-footer">
+        <button id="btn-start-game" class="btn btn-primary hidden">Lancer la partie</button>
+        <p id="lobby-wait-msg" class="muted">En attente de l'hôte...</p>
+      </div>
+      <p id="lobby-error" class="error-banner hidden"></p>
+    </div>
+  </section>
+
+  <!-- ZONE DE JEU -->
+  <section id="game-screen" class="screen">
+    <!-- Bandeau supérieur : scores, cristaux, tour -->
+    <header class="top-bar">
+      <div class="match-meta">
+        <span class="brand-mini">HEXACASH</span>
+        <span class="badge">Salle : <strong id="game-room-code">----</strong></span>
+        <span class="badge">Tour : <strong id="round-indicator">1 / 12</strong></span>
+        <span class="badge">Deck : <strong id="deck-count">0</strong></span>
+      </div>
+      <div id="players-hud" class="players-hud"></div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Plateau central -->
+      <div class="board-area">
+        <div id="action-banner" class="action-banner">
+          <span id="action-text">En attente...</span>
+          <button id="btn-cancel-action" class="btn btn-small btn-danger hidden">Annuler</button>
+        </div>
+
+        <div id="board" class="board-grid"></div>
+
+        <div class="board-legend">
+          <span>🚩 Départ</span>
+          <span>💎 Mine (+2 Cristaux/tour)</span>
+          <span>⛩️ Sanctuaire (+2 PP/tour)</span>
+          <span>🌀 Téléporteur</span>
+          <span>🧊 Mur</span>
+        </div>
+      </div>
+
+      <!-- Journal d'actions & chat -->
+      <aside class="sidebar">
+        <h3>Journal &amp; Chat</h3>
+        <div id="logs-container" class="logs-container"></div>
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input" maxlength="140" placeholder="Envoyer un message..." autocomplete="off" />
+          <button type="submit" class="btn btn-small btn-secondary">Envoyer</button>
+        </form>
+      </aside>
+    </main>
+
+    <!-- Main de cartes & contrôles en bas -->
+    <footer class="bottom-bar">
+      <div id="hand-container" class="hand-container"></div>
+      <div class="turn-controls">
+        <button id="btn-end-turn" class="btn btn-end-turn" disabled>Fin du tour</button>
+      </div>
+    </footer>
+
+    <!-- Toast d'erreur -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Modale de fin de partie -->
+    <div id="gameover-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>🏆 Partie terminée !</h2>
+        <p id="winner-headline" class="winner-headline"></p>
+        <p id="winner-reason" class="muted"></p>
+        <ol id="final-ranking" class="final-ranking"></ol>
+        <div class="modal-actions">
+          <button id="btn-replay" class="btn btn-primary hidden">Rejouer</button>
+          <p id="replay-wait-msg" class="muted hidden">En attente que l'hôte relance la partie...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
